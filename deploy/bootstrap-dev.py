@@ -11,7 +11,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
-from urllib.parse import quote, unquote, urlsplit
+from urllib.parse import parse_qsl, quote, unquote, urlencode, urlsplit
 
 import boto3
 from botocore.exceptions import ClientError
@@ -98,10 +98,16 @@ def main():
     if not args.apply:
         print('Plan: select this connection for runtime and migrations; preserve the existing database.')
         return
-    for key in ['DATABASE_URL', 'MIGRATION_DATABASE_URL']:
+    # The native Prisma migration engine uses sslcert and sslaccept for verification.
+    migration_options = dict(parse_qsl(connection.query))
+    migration_options.update(sslmode='require', sslaccept='strict',
+                             sslcert='/app/deploy/certs/us-east-1-bundle.pem')
+    urls = {'DATABASE_URL': connection.geturl(),
+            'MIGRATION_DATABASE_URL': connection._replace(query=urlencode(migration_options)).geturl()}
+    for key, url in urls.items():
         name = PREFIX + '/' + key
-        if parameter(ssm, name) != connection.geturl():
-            ssm.put_parameter(Name=name, Value=connection.geturl(), Type='SecureString',
+        if parameter(ssm, name) != url:
+            ssm.put_parameter(Name=name, Value=url, Type='SecureString',
                               Overwrite=True, Description='Forms schema in topcoder-services; user-provided forms login')
     issuers = json.loads(parameter(ssm, '/config/common/global-appvar/VALID_ISSUERS'))
     ensure_parameter(ssm, PREFIX + '/VALID_ISSUERS', ','.join(issuers))
