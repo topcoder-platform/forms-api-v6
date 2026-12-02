@@ -9,7 +9,7 @@
   },
   {
     "ParameterKey": "ClusterName",
-    "ParameterValue": "topcoder-infrastructure"
+    "ParameterValue": "General"
   },
   {
     "ParameterKey": "VpcId",
