@@ -35,9 +35,13 @@ class ReleaseTests(unittest.TestCase):
         }
 
     def test_migration_has_only_its_runtime_database_reference(self):
+        self.task['containerDefinitions'].append({'name': 'elb-backend-tls', 'essential': True})
+        self.task['containerDefinitions'][0]['dependsOn'] = [{'containerName': 'elb-backend-tls', 'condition': 'START'}]
         original = deepcopy(self.task)
         request = r.migration_request(self.m, self.task, [], self.image)
         container = request['containerDefinitions'][0]
+        self.assertEqual([item['name'] for item in request['containerDefinitions']], ['forms-api-v6'])
+        self.assertNotIn('dependsOn', container)
         self.assertEqual(request['family'], 'forms-api-v6-migrate')
         self.assertEqual(request['executionRoleArn'], self.m['executionRoleArn'])
         self.assertEqual(container['secrets'], [{'name': 'DATABASE_URL', 'valueFrom': '/config/forms-api-v6/appvar/MIGRATION_DATABASE_URL'}])

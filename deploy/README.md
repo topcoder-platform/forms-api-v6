@@ -1,7 +1,7 @@
 # ECS and CircleCI deployment
 
 `service.yaml` creates the `forms-api-v6` Fargate service on the existing
-`topcoder-infrastructure` cluster. It owns ECR, task/execution roles, CloudWatch
+`General` cluster in development. Set `ClusterName=General` when provisioning the development stack. It owns ECR, task/execution roles, CloudWatch
 logs, private task networking, RDS ingress, ALB target group/rule, and both HTTP
 API Gateway routes (`/v6/forms` and `/v6/forms/{proxy+}`). The existing gateway VPC
 link, TLS integration, CloudFront origin authorizer, and domain remain shared.
@@ -71,7 +71,7 @@ Provision `/config/forms-api-v6/deployvar` before the first release in each acco
 | Parameter | Value |
 | --- | --- |
 | `AWS_REPOSITORY`, `AWS_ECS_SERVICE`, `AWS_ECS_TASK_FAMILY`, `AWS_ECS_CONTAINER_NAME` | `forms-api-v6` |
-| `AWS_ECS_CLUSTER` | Existing cluster, e.g. `topcoder-infrastructure` |
+| `AWS_ECS_CLUSTER` | Existing cluster (`General` in development) |
 | `AWS_ECS_PORTS` | `3000:3000:tcp` |
 | `AWS_ECS_FARGATE_CPU`, `AWS_ECS_FARGATE_MEMORY` | `512`, `1024` for the current Forms task size |
 | `AWS_ECS_CONTAINER_CPU`, `AWS_ECS_CONTAINER_MEMORY_RESERVATION` | `0`, `512` |

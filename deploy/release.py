@@ -66,8 +66,12 @@ def migration_request(m, task, tags, image):
     request = d.task_request(m, task, tags, {'forms-api-v6': image})
     request['family'] = 'forms-api-v6-migrate'
     containers = request['containerDefinitions']
-    d.require(len(containers) == 1 and containers[0]['name'] == 'forms-api-v6', 'Unexpected Forms containers')
-    container = containers[0]
+    names = [item['name'] for item in containers]
+    d.require(names.count('forms-api-v6') == 1 and set(names) <= {'forms-api-v6', 'elb-backend-tls'},
+              'Unexpected Forms containers')
+    container = next(item for item in containers if item['name'] == 'forms-api-v6')
+    request['containerDefinitions'] = [container]
+    container.pop('dependsOn', None)
     container['readonlyRootFilesystem'] = False
     container.pop('healthCheck', None)
     container['portMappings'] = []
