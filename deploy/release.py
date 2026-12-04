@@ -72,7 +72,7 @@ def migration_request(m, task, tags, image):
     container = next(item for item in containers if item['name'] == 'forms-api-v6')
     request['containerDefinitions'] = [container]
     container.pop('dependsOn', None)
-    container['readonlyRootFilesystem'] = False
+    container['readonlyRootFilesystem'] = m['environment'] == 'dev'
     container.pop('healthCheck', None)
     container['portMappings'] = []
     container['secrets'] = [{'name': 'DATABASE_URL', 'valueFrom': '/config/forms-api-v6/appvar/MIGRATION_DATABASE_URL'}]
