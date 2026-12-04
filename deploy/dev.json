@@ -15,5 +15,8 @@
   "branch": "develop",
   "images": {
     "forms-api-v6": "forms-api-v6"
+  },
+  "imageUsers": {
+    "forms-api-v6": "app"
   }
 }
