@@ -43,7 +43,6 @@ async function authenticate(
   const jwt = await new SignJWT({
     emailVerified: true,
     userId: '12345',
-    emailVerified: true,
     roles: ['Administrator'],
     iss: 'https://api.topcoder-dev.com',
     iat: now,

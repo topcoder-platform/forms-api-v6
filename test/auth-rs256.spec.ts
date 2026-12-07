@@ -38,7 +38,6 @@ function browserToken(
     iss: issuer,
     aud: 'BXWXUWnilVUPdN01t2Se29Tw2ZYNGZvH',
     sub: 'auth0|12345',
-    emailVerified: true,
     iat: now,
     exp: now + 300,
     ...overrides,
