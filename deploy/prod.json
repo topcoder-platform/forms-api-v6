@@ -6,7 +6,7 @@
   "deployRoleArn": "arn:aws:iam::409275337247:role/forms-api-v6-prod-deploy",
   "taskRoleArn": "arn:aws:iam::409275337247:role/forms-api-v6-production-TaskRole-9CWeN3VGr09Z",
   "executionRoleArn": "arn:aws:iam::409275337247:role/ecsTaskExecutionRole",
-  "cluster": "topcoder-infrastructure",
+  "cluster": "General",
   "service": "forms-api-v6",
   "taskFamily": "forms-api-v6",
   "circleciOrgId": "947bef5e-1669-415d-b83c-4fc85155b7df",

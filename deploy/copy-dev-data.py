@@ -145,12 +145,12 @@ def main():
                               'target': {name: fingerprint(target, 'forms', name)['rows'] for name in TABLES}}))
             return
         ecs = session.client('ecs')
-        service = ecs.describe_services(cluster='topcoder-infrastructure', services=['forms-api-v6'])['services'][0]
+        service = ecs.describe_services(cluster='General', services=['forms-api-v6'])['services'][0]
         tasks = []
         for desired in ['RUNNING', 'STOPPED']:
-            tasks.extend(ecs.list_tasks(cluster='topcoder-infrastructure', serviceName='forms-api-v6',
+            tasks.extend(ecs.list_tasks(cluster='General', serviceName='forms-api-v6',
                                         desiredStatus=desired)['taskArns'])
-        active = [task for task in ecs.describe_tasks(cluster='topcoder-infrastructure', tasks=tasks)['tasks']
+        active = [task for task in ecs.describe_tasks(cluster='General', tasks=tasks)['tasks']
                   if task['lastStatus'] != 'STOPPED'] if tasks else []
         if service['desiredCount'] or service['runningCount'] or service['pendingCount'] or active:
             raise RuntimeError('Stop the dev Forms service and wait for all tasks before copying.')

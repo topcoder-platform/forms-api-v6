@@ -1,3 +1,6 @@
+packages:
+  - deploy/migrate
+
 allowBuilds:
   '@prisma/engines': true
   '@swc/core': true
@@ -8,7 +11,15 @@ allowBuilds:
 # The shared Bus API wrapper depends on Topcoder's Git-hosted core library.
 blockExoticSubdeps: false
 
+minimumReleaseAgeExclude:
+  - '@nestjs/common@12.6.3'
+  - '@nestjs/core@12.6.3'
+  - '@nestjs/platform-express@12.6.3'
+  - '@nestjs/testing@12.6.3'
+
 overrides:
+  cross-spawn@^7: 7.1.2
+  'effect@^3': 3.22.1
   body-parser@^2: 2.4.0
   proxy-addr: 2.0.8
   qs: 6.16.1
