@@ -18,5 +18,10 @@
   },
   "imageUsers": {
     "forms-api-v6": "app"
+  },
+  "devJwtParameters": {
+    "forms-api-v6": [
+      "/config/common/global-appvar/JWT_ISSUER_POLICIES"
+    ]
   }
 }
