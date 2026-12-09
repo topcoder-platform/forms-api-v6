@@ -18,7 +18,7 @@ minimumReleaseAgeExclude:
   - '@nestjs/testing@12.6.3'
 
 overrides:
-  cross-spawn@^7: 7.1.0
+  cross-spawn@^7: 7.1.2
   'effect@^3': 3.22.1
   body-parser@^2: 2.4.0
   proxy-addr: 2.0.8
