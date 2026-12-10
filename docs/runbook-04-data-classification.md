@@ -1,5 +1,11 @@
 # forms-api-v6 — Data flow and classification
 
+## Personally identifiable information (PII)
+
+**Submitted answers.** PII depends on the published form version. A contact form can collect names, email addresses and a free-text message. A member form also associates answers with a member ID. An anonymous submission can still identify the person through the answers they enter. [schema.prisma](../prisma/schema.prisma) · [lets-talk.md](../docs/lets-talk.md)
+
+**Reporting and events.** Typed answer rows feed version-specific reporting views and authorized JSON or CSV reports. Event-enabled submissions also send answer data to the processor. Apply the most sensitive answer’s classification to each report, exported row and event payload. [data-model.md](../docs/data-model.md) · [operations.md](../docs/operations.md)
+
 ## Data in motion
 
 Validate a submission against its published version and persist the typed answers. Event-enabled submissions also create a delivery record. If publication fails after persistence, the caller can receive 503. Retry the same body with its original idempotency key and check the delivery marker.
