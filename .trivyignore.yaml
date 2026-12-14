@@ -1,0 +1,16 @@
+misconfigurations:
+  - id: AWS-0104
+    paths: ["deploy/service.yaml"]
+    statement: >-
+      TaskSecurityGroup egress is HTTPS (tcp/443) only. The task runs in private subnets without public IPs and reaches
+      ECR, SSM, CloudWatch Logs, the Auth0/JWKS issuers and Bus API through NAT. Those are public endpoints without
+      stable CIDRs, and this VPC has no interface endpoints. Restricting the destination would break image pulls,
+      secret injection, logging and JWT verification. PostgreSQL egress is already limited to the database
+      security group.
+  - id: AWS-0033
+    paths: ["deploy/service.yaml"]
+    statement: >-
+      The forms-api-v6 ECR repository is encrypted at rest with AES256 (SSE-S3). Switching EncryptionConfiguration
+      to KMS forces CloudFormation to replace the repository. The repository is retained, has a fixed name and holds
+      the immutable release images, so the replacement would fail or orphan the live repository. Revisit this only
+      with a planned image migration.
