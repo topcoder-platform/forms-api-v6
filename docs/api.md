@@ -61,6 +61,8 @@ Idempotency-Key: 6b3d585c-f134-4e06-a6d5-6ea42fc1c7ce
 
 `sourcePage` is an optional relative path, not a full URL; query strings/fragments are rejected. It is caller-supplied context, not trusted attribution. `website` is an optional honeypot that must remain empty. The included renderer uses an internal `_website` control name so a legitimate form field named `website` does not collide with it.
 
+`recaptchaToken` is a Google reCAPTCHA token from `grecaptcha.execute(siteKey, { action: 'topcoder_form' })`. When `RECAPTCHA_SECRET` is configured, every submission without a verified member token must include a valid one, or the API returns **400** (**503** if Google cannot be reached). Signed-in members are not checked. The token is single-use, so get a fresh one for each request, including retries; it is not part of the idempotent request comparison. Settings: `RECAPTCHA_SECRET` (unset disables verification), `RECAPTCHA_MIN_SCORE` (v3 keys only, default 0.5) and comma-separated `RECAPTCHA_ALLOWED_HOSTNAMES` (set it in deployed environments: the shared topcoder.com key is a v2 invisible key, so siteverify returns no score or action and the hostname is the only extra check). The included renderer accepts a `getRecaptchaToken` provider for this.
+
 ```json
 {
   "id": "c1ab5d27-722a-431f-a811-46737109de1f",

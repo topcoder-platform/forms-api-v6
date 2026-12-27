@@ -144,6 +144,14 @@ export class SubmissionDto {
   @MaxLength(0)
   website?: string;
   @ApiPropertyOptional({
+    description:
+      'Google reCAPTCHA token (action topcoder_form). Required for anonymous submissions when the API has RECAPTCHA_SECRET configured; not part of the idempotent request.',
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(4096)
+  recaptchaToken?: string;
+  @ApiPropertyOptional({
     type: Boolean,
     default: false,
     description:
