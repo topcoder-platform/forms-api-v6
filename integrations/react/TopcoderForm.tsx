@@ -16,12 +16,14 @@ export interface TopcoderFormProps {
   kafka?: boolean;
   hiddenAnswers?: Readonly<Record<string, string>>;
   getAccessToken?: () => Promise<string | undefined>;
+  /** Returns a fresh reCAPTCHA token (action `topcoder_form`); required for anonymous submissions when the API verifies reCAPTCHA. */
+  getRecaptchaToken?: () => Promise<string | undefined>;
 }
 
 /**
  * Renders an API-owned schema referenced by a Payload block, preserving inputs and retry keys on failure.
  * Cancels pending work when the block reference changes so an old receipt cannot complete a new form.
- * @param props Stable form key, public API base ending in /v6, optional token provider, Kafka opt-in, and API-validated hidden answer defaults.
+ * @param props Stable form key, public API base ending in /v6, optional access/reCAPTCHA token providers, Kafka opt-in, and API-validated hidden answer defaults.
  * @returns Accessible loading, form, error, or receipt UI; submission failures are displayed without throwing.
  * @throws No errors during ordinary rendering; fetch/token failures are caught and displayed.
  */
@@ -29,6 +31,7 @@ export function TopcoderForm({
   formKey,
   apiBaseUrl,
   getAccessToken,
+  getRecaptchaToken,
   kafka = false,
   hiddenAnswers = {},
 }: TopcoderFormProps): ReactNode {
@@ -86,13 +89,15 @@ export function TopcoderForm({
     event.preventDefault();
     if (!schema || busy.current) return;
     const data = new FormData(event.currentTarget);
-    const body = JSON.stringify({
+    const envelope = {
       version: schema.version,
       answers: { ...collectAnswers(schema.fields, data), ...hiddenAnswers },
       ...(kafka ? { kafka: true } : {}),
       sourcePage: window.location.pathname,
       website: data.get('_website') ?? '',
-    });
+    };
+    // The retry key follows the answers; the single-use reCAPTCHA token is added per request.
+    const body = JSON.stringify(envelope);
     if (attempt.current?.body !== body)
       attempt.current = { body, key: crypto.randomUUID() };
     const attemptKey = attempt.current.key;
@@ -110,6 +115,8 @@ export function TopcoderForm({
         setState('ready');
         return;
       }
+      const recaptchaToken = token ? undefined : await getRecaptchaToken?.();
+      if (controller.signal.aborted) return;
       const response = await fetch(
         `${base}/forms/${encodeURIComponent(formKey)}/submissions`,
         {
@@ -119,7 +126,9 @@ export function TopcoderForm({
             'Idempotency-Key': attemptKey,
             ...(token ? { Authorization: `Bearer ${token}` } : {}),
           },
-          body,
+          body: recaptchaToken
+            ? JSON.stringify({ ...envelope, recaptchaToken })
+            : body,
           signal: AbortSignal.any([
             controller.signal,
             AbortSignal.timeout(20000),

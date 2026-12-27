@@ -15,6 +15,14 @@ export interface AppConfig {
   claimNamespace: string;
   throttleLimit: number;
   trustProxy: string[];
+  recaptcha: RecaptchaConfig;
+}
+
+/** Optional reCAPTCHA verification for anonymous submissions; off when secret is unset. */
+export interface RecaptchaConfig {
+  secret?: string;
+  minScore: number;
+  allowedHostnames: string[];
 }
 
 /**
@@ -63,6 +71,29 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     trustProxy: (env.TRUST_PROXY_CIDRS ?? '')
       .split(',')
       .map((s) => s.trim())
+      .filter(Boolean),
+    recaptcha: readRecaptchaConfig(env),
+  };
+}
+
+/**
+ * Reads optional reCAPTCHA settings for anonymous form submissions.
+ * @param env Environment map used by readConfig.
+ * @returns Secret (undefined disables verification), minimum v3 score (default 0.5) and
+ * lower-cased allowed hostnames (empty allows any).
+ * @throws Error when RECAPTCHA_MIN_SCORE is not a number between 0 and 1.
+ */
+function readRecaptchaConfig(env: NodeJS.ProcessEnv): RecaptchaConfig {
+  const rawScore = env.RECAPTCHA_MIN_SCORE?.trim();
+  const minScore = rawScore ? Number(rawScore) : 0.5;
+  if (!Number.isFinite(minScore) || minScore < 0 || minScore > 1)
+    throw new Error('RECAPTCHA_MIN_SCORE must be a number between 0 and 1.');
+  return {
+    secret: env.RECAPTCHA_SECRET?.trim() || undefined,
+    minScore,
+    allowedHostnames: (env.RECAPTCHA_ALLOWED_HOSTNAMES ?? '')
+      .split(',')
+      .map((s) => s.trim().toLowerCase())
       .filter(Boolean),
   };
 }

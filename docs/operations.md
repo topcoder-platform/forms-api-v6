@@ -21,6 +21,18 @@ All Forms tables, enums, functions, migration history, and reporting views live 
 
 The Prisma client uses the PostgreSQL driver adapter and generated TypeScript code. Connection URLs are configured in `prisma.config.ts`, consistent with the [Prisma 7 migration guide](https://www.prisma.io/docs/orm/more/upgrade-guides/upgrading-versions/upgrading-to-prisma-7). Client generation and compilation require no live database. Migrations and runtime require `DATABASE_URL`.
 
+## reCAPTCHA for anonymous submissions
+
+Anonymous `POST /forms/:key/submissions` requests must carry a valid Google reCAPTCHA token (`recaptchaToken`, action `topcoder_form`) once `RECAPTCHA_SECRET` is set. Submissions with a verified member token are not checked. Verification is off while the secret is unset (a warning is logged once), so set it only after the website sends tokens.
+
+| Variable | Meaning |
+| --- | --- |
+| `RECAPTCHA_SECRET` | Server secret for the site key topcoder-website uses (`/config/topcoder-website/appvar/RECAPTCHA_SECRET`). Unset disables verification. |
+| `RECAPTCHA_MIN_SCORE` | Lowest v3 score accepted, 0–1, default 0.5. v2 keys return no score. |
+| `RECAPTCHA_ALLOWED_HOSTNAMES` | Comma-separated hostnames a token may come from, e.g. `www.topcoder.com,topcoder.com`. Set it in deployed environments: the shared key is a v2 invisible key, so this is the only check beyond `success`. |
+
+Store them as SecureStrings under `/config/forms-api-v6/appvar`; releases inject them. Failed checks return 400 and are logged as `Rejected reCAPTCHA token for topcoder_form: <reason>`; Google being unreachable returns 503.
+
 ## Outbound Bus API
 
 ECS releases inject all service appvars from `/config/forms-api-v6/appvar` and

@@ -12,6 +12,10 @@ import {
   EventBusService,
   type FormSubmittedPayload,
 } from '../integrations/event-bus.service';
+import {
+  FORM_SUBMISSION_RECAPTCHA_ACTION,
+  RecaptchaService,
+} from '../integrations/recaptcha.service';
 import { DbService } from '../db.service';
 import { Prisma } from '../generated/prisma/client';
 import { FieldType, FormStatus } from '../generated/prisma/enums';
@@ -121,11 +125,13 @@ export function classificationFilter(
 export class FormsService {
   /**
    * Creates the domain service used by the HTTP controller.
-   * @param db Shared Prisma connection. @param events Optional submission event publisher. @throws No errors.
+   * @param db Shared Prisma connection. @param events Optional submission event publisher.
+   * @param recaptcha Verifier for anonymous submissions. @throws No errors.
    */
   constructor(
     private readonly db: DbService,
     private readonly events: EventBusService,
+    private readonly recaptcha: RecaptchaService,
   ) {}
 
   /**
@@ -595,7 +601,7 @@ export class FormsService {
    * Saves the typed submission atomically, then publishes requested events after commit.
    * @param key Form key. @param input Answer envelope with optional Kafka opt-in. @param idempotencyKey Caller-generated UUID. @param actor Optional verified member.
    * @returns Receipt without answers or identity; exact retries return the original receipt even after retirement.
-   * @throws BadRequestException for invalid answers; UnauthorizedException for missing member identity; ForbiddenException for machine submissions; ConflictException for stale versions or changed retry payloads; ServiceUnavailableException for Bus API failure (retry the same request).
+   * @throws BadRequestException for invalid answers or a failed anonymous reCAPTCHA check; UnauthorizedException for missing member identity; ForbiddenException for machine submissions; ConflictException for stale versions or changed retry payloads; ServiceUnavailableException for Bus API failure (retry the same request).
    */
   async submit(
     key: string,
@@ -610,6 +616,13 @@ export class FormsService {
     if (actor?.machine)
       throw new ForbiddenException(
         'Machine tokens cannot submit visitor forms.',
+      );
+    // Signed-in members are already identified; anonymous visitors must pass reCAPTCHA.
+    // The token is single-use, so it is not part of the idempotent request hash.
+    if (!actor?.memberId)
+      await this.recaptcha.verify(
+        input.recaptchaToken,
+        FORM_SUBMISSION_RECAPTCHA_ACTION,
       );
     const result = await this.db.$transaction(
       async (tx) => {
